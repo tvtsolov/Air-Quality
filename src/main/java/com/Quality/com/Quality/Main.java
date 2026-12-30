@@ -9,12 +9,8 @@ import javax.swing.table.DefaultTableCellRenderer;
 import java.net.http.HttpResponse;
 import java.util.HashMap;
 import java.util.Map;
-
-import com.github.cliftonlabs.json_simple.JsonArray;
 import com.github.cliftonlabs.json_simple.JsonException;
-import com.github.cliftonlabs.json_simple.JsonKey;
 import com.github.cliftonlabs.json_simple.JsonObject;
-import com.github.cliftonlabs.json_simple.Jsonable;
 import com.github.cliftonlabs.json_simple.Jsoner;
 
 public class Main {
