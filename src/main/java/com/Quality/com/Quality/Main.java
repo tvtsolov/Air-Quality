@@ -19,7 +19,6 @@ import com.github.cliftonlabs.json_simple.Jsoner;
 
 public class Main {
 
-
     static JPanel colored(Color c) {
         JPanel p = new JPanel();
         p.setBackground(c);
