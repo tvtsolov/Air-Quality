@@ -42,7 +42,6 @@ public class Main {
                 } else {
                     throw new RuntimeException();
                 }
-
             }
             if (jsonDataSecond == null) {
                 jsonDataSecond = (JsonObject) jsonData.get(path[i]);
