@@ -64,6 +64,7 @@ public class Main {
     }
 
 
+
     static void main() throws IOException, InterruptedException, JsonException {
 
         String request_value_Sofia_ilinden = "http://api.waqi.info/feed/A576154/?token=fa9794d456056c4ea3c6f3793565ec3acbb7b7d5";
