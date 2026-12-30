@@ -199,6 +199,7 @@ public class Main {
                 }
             });
 
+
             JFrame f = new JFrame("Colors");
             f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             f.add(new JScrollPane(table));
