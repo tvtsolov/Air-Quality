@@ -22,7 +22,7 @@ public class Main {
         return p;
     }
 
-    
+
     static String JSONparse(String[] path, String input) throws JsonException {
 
         JsonObject jsonData = (JsonObject) Jsoner.deserialize(input);
