@@ -2,7 +2,6 @@ package com.Quality;
 import javax.swing.*;
 import java.awt.*;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -10,10 +9,6 @@ import javax.swing.table.DefaultTableCellRenderer;
 import java.net.http.HttpResponse;
 import java.util.HashMap;
 import java.util.Map;
-import java.io.IOException;
-import java.io.StringWriter;
-import java.io.Writer;
-import java.util.NoSuchElementException;
 
 import com.github.cliftonlabs.json_simple.JsonArray;
 import com.github.cliftonlabs.json_simple.JsonException;
