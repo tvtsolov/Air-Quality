@@ -1,4 +1,4 @@
-package com.Quality;
+package main.java.com.Quality.com.Quality;
 import javax.swing.*;
 import java.awt.*;
 import java.io.IOException;
@@ -7,18 +7,26 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import javax.swing.table.DefaultTableCellRenderer;
 import java.net.http.HttpResponse;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import com.github.cliftonlabs.json_simple.JsonException;
 import com.github.cliftonlabs.json_simple.JsonObject;
 import com.github.cliftonlabs.json_simple.Jsoner;
+import main.Globals;
+
+import static java.lang.Double.parseDouble;
+
+import java.time.format.DateTimeFormatter;
+import java.util.concurrent.TimeUnit;
 
 public class Main {
 
+    static JTable table;
     static JPanel colored(Color c) {
         JPanel p = new JPanel();
         p.setBackground(c);
-        p.add(new JLabel(""));   // <-- the field you'll set text on
+        p.add(new JLabel(""));
         return p;
     }
 
@@ -52,125 +60,101 @@ public class Main {
             }
         }
 
-
-//        JsonObject jsonData = (JsonObject) Jsoner.deserialize(body_ilindedn);
-//        JsonObject jsonData2 = (JsonObject) jsonData.get("data");
-//        JsonObject jsonData3 = (JsonObject) jsonData2.get("iaqi");
-//        JsonObject jsonData4 = (JsonObject) jsonData3.get("pm25");
-//        BigDecimal pm25Value = (BigDecimal) jsonData4.get("v");
-//        String dasda = "gwe";
-
         return "";
     }
 
 
 
-    static void main() throws IOException, InterruptedException, JsonException {
+    static HttpRequest[] makeRequests() {
+        HttpRequest request_1 = HttpRequest.newBuilder()
+                .uri(URI.create(Globals.request_value_1))
+                .GET()
+                .build();
 
-        String request_value_Sofia_ilinden = "http://api.waqi.info/feed/A576154/?token=fa9794d456056c4ea3c6f3793565ec3acbb7b7d5";
-        String request_value_Valencia = "http://api.waqi.info/feed/A899581/?token=fa9794d456056c4ea3c6f3793565ec3acbb7b7d5";
-        String request_value_Sofia_Dondukov = "http://api.waqi.info/feed/A77143/?token=fa9794d456056c4ea3c6f3793565ec3acbb7b7d5";
+        HttpRequest request_2 = HttpRequest.newBuilder()
+                .uri(URI.create(Globals.request_value_2))
+                .GET()
+                .build();
+
+        HttpRequest request_3 = HttpRequest.newBuilder()
+                .uri(URI.create(Globals.request_value_3))
+                .GET()
+                .build();
+
+        return new HttpRequest[] { request_1, request_2, request_3 };
+    }
+
+
+    private static HashMap<String, String>[] getData(HttpClient client, HttpRequest[] requests) throws IOException, InterruptedException, JsonException {
+
+        HttpResponse<String> response_1 = client.send(
+                requests[0], HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response_2 = client.send(
+                requests[1], HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response_3 = client.send(
+                requests[2], HttpResponse.BodyHandlers.ofString());
+
+        String body_1 = response_1.body();
+        System.out.println(body_1);
+        String body_2 = response_2.body();
+        System.out.println(body_2);
+        String body_3 = response_3.body();
+        System.out.println(body_3);
+        //int status_3 = response_3.statusCode();
+
+        HashMap<String, String> data_1 = new HashMap<>();
+        HashMap<String, String> data_2 = new HashMap<>();
+        HashMap<String, String> data_3 = new HashMap<>();
+        String pm25value = "";
+        String pm10value = "";
+        String time = "";
+
+        pm25value = JSONparse(new String[]{"data", "iaqi", "pm25", "v"}, body_1);
+        pm10value = JSONparse(new String[]{"data", "iaqi", "pm10", "v"}, body_1);
+        time = JSONparse(new String[]{"data", "time", "s"}, body_1);
+
+        data_1.put("pm25", pm25value);
+        data_1.put("pm10", pm10value);
+        data_1.put("time", time);
+//--
+
+        pm25value = JSONparse(new String[]{"data", "iaqi", "pm25", "v"}, body_2);
+        pm10value = JSONparse(new String[]{"data", "iaqi", "pm10", "v"}, body_2);
+        time = JSONparse(new String[]{"data", "time", "s"}, body_2);
+
+        data_2.put("pm25", pm25value);
+        data_2.put("pm10", pm10value);
+        data_2.put("time", time);
+
+//--
+        pm25value = JSONparse(new String[]{"data", "iaqi", "pm25", "v"}, body_3);
+        pm10value = JSONparse(new String[]{"data", "iaqi", "pm10", "v"}, body_3);
+        time = JSONparse(new String[]{"data", "time", "s"}, body_3);
+
+        data_3.put("pm25", pm25value);
+        data_3.put("pm10", pm10value);
+        data_3.put("time", time);
+
+        return new HashMap[] { data_1, data_2, data_3 };
+    }
+
+    static void main() throws IOException, InterruptedException, JsonException {
 
         HttpClient client = HttpClient.newHttpClient();
 
-        HttpRequest request_ilinden = HttpRequest.newBuilder()
-                .uri(URI.create(request_value_Sofia_ilinden))
-                .GET()
-                .build();
+        HttpRequest[] requests = makeRequests();
+        Map<String, String> data_full[] = getData(client, requests);
 
-        HttpRequest request_dondukov = HttpRequest.newBuilder()
-                .uri(URI.create(request_value_Sofia_Dondukov))
-                .GET()
-                .build();
+        String[][] data = {
+                {Globals.name_1, data_full[0].get("pm25"), data_full[0].get("pm10"), data_full[0].get("time")},
+                {Globals.name_2, data_full[1].get("pm25"), data_full[1].get("pm10"), data_full[1].get("time")},
+                {Globals.name_3 , data_full[2].get("pm25"), data_full[2].get("pm10"), data_full[2].get("time")},
+        };
 
-        HttpRequest request_valencia = HttpRequest.newBuilder()
-                .uri(URI.create(request_value_Valencia))
-                .GET()
-                .build();
-
-
-
-        HttpResponse<String> response_ilinden = client.send(
-                request_ilinden, HttpResponse.BodyHandlers.ofString());
-
-        HttpResponse<String> response_dondukov = client.send(
-                request_dondukov, HttpResponse.BodyHandlers.ofString());
-
-        HttpResponse<String> response_valencia = client.send(
-                request_valencia, HttpResponse.BodyHandlers.ofString());
-
-        String body_ilindedn = response_ilinden.body();
-        int status_ilinden = response_ilinden.statusCode();
-        System.out.println(body_ilindedn);
-
-        String body_dondukov = response_dondukov.body();
-        int status_dondukov = response_dondukov.statusCode();
-        System.out.println(body_dondukov);
-
-
-        String body_valencia = response_valencia.body();
-        int status_valencia = response_valencia.statusCode();
-        System.out.println(body_valencia);
-
-        Map<String, Double> Sofia_Ilinden_data = new HashMap<>();
-        Map<String, Double> Sofia_Dondukov_data = new HashMap<>();
-        Map<String, Double> Valencia_data = new HashMap<>();
-
-        String pm25value = JSONparse(new String[]{"data", "iaqi", "pm25", "v"}, body_ilindedn);
-        String pm10value = JSONparse(new String[]{"data", "iaqi", "pm10", "v"}, body_ilindedn);
-        String time = JSONparse(new String[]{"data", "time", "s"}, body_ilindedn);
-
-
-
-
-//        SwingUtilities.invokeLater(() -> {
-//            JFrame f = new JFrame("Colors");
-//            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-//            f.setSize(200, 300);
-//
-//            JPanel box = new JPanel(new GridLayout(3, 3));
-//
-//            // create panels, keep references
-//            JPanel p1 = colored(new Color(0xA63737));
-//            JPanel p2 = colored(new Color(0xFFFFFF));
-//            JPanel p3 = colored(new Color(0xFFFFFF));
-//
-//            box.add(p1);
-//            box.add(p2);
-//            box.add(p3);
-//
-//            ((JLabel) p1.getComponent(0)).setText("Row 1");
-//            ((JLabel) p2.getComponent(0)).setText("Row 2");
-//            ((JLabel) p3.getComponent(0)).setText("Row 3");
-//
-//            f.setContentPane(box);
-//            f.setVisible(true);
-//        });
-
-
-//        String jsonString ="{\"Full Name\":\"Ritu Sharma\",\"Tuition Fees\":65400.0,\"Roll No.\":1704310046}";
-//
-//        Object obj = JSONValue.parse(jsonString);
-//        JSONObject jsonObject = (JSONObject) obj;
-//        String name = (String) jsonObject.get("Full Name");
-//        double fees = (Double) jsonObject.get("Tuition Fees");
-//        long rollNo = (Long) jsonObject.get("Roll No.");
-//
-//        System.out.println(name + " " + fees + " " + rollNo);
-
+        String[] cols = {"City", "PM2.5", "PM10", "Time"};
+        table = new JTable(data, cols);
 
         SwingUtilities.invokeLater(() -> {
-            // 3x3 grid, data is color names
-            String[][] data = {
-                    {"Sofia, Sv. Troitsa", "GREEN", "BLUE"},
-                    {"Sofia, Dondukov", "CYAN", "MAGENTA"},
-                    {"Valencia", "GRAY", "BLACK"}
-            };
-            String[] cols = {"City", "PM2.5", "PM10"};
-
-            JTable table = new JTable(data, cols);
-
-            // One renderer handles all cells
             table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
                 @Override
                 public Component getTableCellRendererComponent(
@@ -179,31 +163,98 @@ public class Main {
                     Component c = super.getTableCellRendererComponent(
                             t, value, isSelected, hasFocus, row, column);
 
-                    // Set background color based on text
-                    String s = String.valueOf(value);
-                    switch (s) {
-                        case "RED"    -> c.setBackground(Color.RED);
-                        case "GREEN"  -> c.setBackground(Color.GREEN);
-                        case "BLUE"   -> c.setBackground(Color.BLUE);
-                        case "YELLOW" -> c.setBackground(Color.YELLOW);
-                        case "CYAN"   -> c.setBackground(Color.CYAN);
-                        case "MAGENTA"-> c.setBackground(Color.MAGENTA);
-                        case "WHITE"  -> c.setBackground(Color.WHITE);
-                        case "GRAY"   -> c.setBackground(Color.GRAY);
-                        case "BLACK"  -> c.setBackground(Color.BLACK);
-                        default       -> c.setBackground(Color.WHITE);
+                    c.setBackground(t.getBackground());
+
+                    if (column == 1) {
+                        Double pm = parseDouble((String) value);
+                        if (pm > 50 && pm < 100) c.setBackground(Color.YELLOW);
+                        else if (pm > 100 && pm < 150) c.setBackground(Color.ORANGE);
+                        else if (pm > 150 && pm < 200) c.setBackground(Color.RED);
+                        else if (pm > 200 && pm <300) c.setBackground(new Color(115, 1, 122));
+                        else if (pm > 300) c.setBackground(new Color(179, 0, 52));
+                        else c.setBackground(Color.GREEN);
+                    }
+                    if (column == 2) {
+                        Double pm = parseDouble((String) value);
+                        if (pm > 50 && pm < 100) c.setBackground(Color.YELLOW);
+                        else if (pm > 100 && pm < 150) c.setBackground(Color.ORANGE);
+                        else if (pm > 150 && pm < 200) c.setBackground(Color.RED);
+                        else if (pm > 200 && pm <300) c.setBackground(new Color(115, 1, 122));
+                        else if (pm > 300) c.setBackground(new Color(179, 0, 52));
+                        else c.setBackground(Color.GREEN);
+                    }
+                    if (column == 3) {
+                        String timeStr = (String) value;
+                        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+                        LocalDateTime timeValue = LocalDateTime.parse(timeStr, fmt);
+                        LocalDateTime passed25minutes = (LocalDateTime.now().minusMinutes(25));
+                        LocalDateTime passed65minutes = (LocalDateTime.now().minusMinutes(60));
+                        LocalDateTime passed120minutes = (LocalDateTime.now().minusMinutes(120));
+                        if (timeValue.isBefore(passed120minutes)){
+                            c.setBackground(new Color(214, 24, 80));
+                        }
+                        else if (timeValue.isBefore(passed65minutes))
+                        {
+                            c.setBackground(new Color(237, 118, 152));
+                        } else if (timeValue.isBefore(passed25minutes)) {
+                            c.setBackground(new Color(243, 173, 191));
+                        }
+
                     }
                     return c;
                 }
             });
 
-
-            JFrame f = new JFrame("Colors");
+            JFrame f = new JFrame("AQI");
             f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             f.add(new JScrollPane(table));
             f.setSize(300, 200);
             f.setVisible(true);
         });
 
+//        SwingUtilities.invokeLater(() -> {
+//            table.setValueAt("2431", 2, 2);              // row 2, col 2 (PM10)
+//        });
+
+        while (true) {
+
+            try {
+                TimeUnit.MINUTES.sleep(30);
+                System.out.println("Last check: " + Globals.now);
+                requests = makeRequests();
+                data_full = getData(client, requests);
+                String[][] dataNew = {
+                        {Globals.name_1, data_full[0].get("pm25"), data_full[0].get("pm10"), data_full[0].get("time")},
+                        {Globals.name_2, data_full[1].get("pm25"), data_full[1].get("pm10"), data_full[1].get("time")},
+                        {Globals.name_3 , data_full[2].get("pm25"), data_full[2].get("pm10"), data_full[2].get("time")},
+                };
+                System.out.println("++++++++++++CLICK++++++++++++");
+
+                SwingUtilities.invokeLater(() -> {
+                    table.setValueAt(dataNew[0][0], 0, 0);
+                    table.setValueAt(dataNew[0][1], 0, 1);
+                    table.setValueAt(dataNew[0][2], 0, 2);
+                    table.setValueAt(dataNew[0][3], 0, 3);
+
+                    table.setValueAt(dataNew[1][0], 1, 0);
+                    table.setValueAt(dataNew[1][1], 1, 1);
+                    table.setValueAt(dataNew[1][2], 1, 2);
+                    table.setValueAt(dataNew[1][3], 1, 3);
+
+                    table.setValueAt(dataNew[2][0], 2, 0);
+                    table.setValueAt(dataNew[2][1], 2, 1);
+                    table.setValueAt(dataNew[2][2], 2, 2);
+                    table.setValueAt(dataNew[2][3], 2, 3);
+                });
+
+
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+
     }
+
+
 }
