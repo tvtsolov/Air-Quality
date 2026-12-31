@@ -14,9 +14,7 @@ import com.github.cliftonlabs.json_simple.JsonException;
 import com.github.cliftonlabs.json_simple.JsonObject;
 import com.github.cliftonlabs.json_simple.Jsoner;
 import main.Globals;
-
 import static java.lang.Double.parseDouble;
-
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.TimeUnit;
 
