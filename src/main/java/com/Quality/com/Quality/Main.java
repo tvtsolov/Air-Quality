@@ -203,11 +203,22 @@ public class Main {
                 }
             });
 
+            table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+            table.setPreferredScrollableViewportSize(new Dimension(600, 200));
+            int[] widths = {200, 50, 50, 150};
+            for (int i = 0; i < widths.length; i++) {
+                table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+            }
+
+
             JFrame f = new JFrame("AQI");
             f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             f.add(new JScrollPane(table));
-            f.setSize(300, 200);
+            f.setSize(500, 200);
             f.setVisible(true);
+            f.setLocationRelativeTo(null);
+            //f.pack();
+
         });
 
 //        SwingUtilities.invokeLater(() -> {
